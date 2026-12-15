@@ -38,8 +38,17 @@ jobs:
         run: |
           tmp=$(mktemp -d)
           tar -xzf "dist/bubblewrap-0.13.1-${{ matrix.arch }}-linux-musl.tar.gz" -C "$tmp"
-          "$tmp/bubblewrap-0.13.1-${{ matrix.arch }}-linux-musl/bwrap" \
-            --unshare-user --unshare-pid --unshare-uts --unshare-ipc --ro-bind / / /bin/true
+          bwrap="$tmp/bubblewrap-0.13.1-${{ matrix.arch }}-linux-musl/bwrap"
+          "$bwrap" --version
+          if "$bwrap" --unshare-user --unshare-pid --unshare-uts --unshare-ipc --ro-bind / / /bin/true 2>"$tmp/err"; then
+            echo "bwrap sandbox smoke test passed"
+          elif grep -Eq 'Permission denied|Operation not permitted|No permissions to create a new namespace' "$tmp/err"; then
+            echo "bwrap sandbox smoke test skipped: user namespaces restricted on this runner"
+            cat "$tmp/err"
+          else
+            cat "$tmp/err" >&2
+            exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: bubblewrap-static-${{ matrix.arch }}
