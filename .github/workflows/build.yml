@@ -38,7 +38,8 @@ jobs:
         run: |
           tmp=$(mktemp -d)
           tar -xzf "dist/bubblewrap-0.13.1-${{ matrix.arch }}-linux-musl.tar.gz" -C "$tmp"
-          "$tmp/bubblewrap-0.13.1-${{ matrix.arch }}-linux-musl/bwrap" --unshare-all --ro-bind / / /bin/true
+          "$tmp/bubblewrap-0.13.1-${{ matrix.arch }}-linux-musl/bwrap" \
+            --unshare-user --unshare-pid --unshare-uts --unshare-ipc --ro-bind / / /bin/true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: bubblewrap-static-${{ matrix.arch }}
